@@ -1,21 +1,14 @@
-import React, { useEffect } from 'react';
-import { Calendar as CalendarIcon, Clock, AlertTriangle, Sparkles, ArrowUpRight, Share2 } from 'lucide-react';
+import React from 'react';
+import { Clock, Sun, Moon, Briefcase, Coffee, Sparkles } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useAppStore } from '../../stores/appStore';
 import { calculateScheduleDay, getNextShiftChangeInfo, calculateMonthSchedule, formatDateISO } from '../../services/schedule';
 import { Card } from '../../components/ui/Card';
 import { AdCard } from '../../components/ui/AdCard';
-import { CustomManagedBanner } from '../../components/ui/CustomManagedBanner';
-import { shareApp } from '../../utils/share';
-
 
 export const HomeView: React.FC = () => {
   const { user } = useAuthStore();
-  const { vacations, allHolidays, ads, loadAds } = useAppStore();
-
-  useEffect(() => {
-    loadAds();
-  }, [loadAds]);
+  const { vacations, allHolidays } = useAppStore();
 
   if (!user) return null;
 
@@ -34,180 +27,176 @@ export const HomeView: React.FC = () => {
 
   const formatDisplayDate = (isoStr: string) => {
     if (!isoStr) return '--/--';
-    const [y, m, d] = isoStr.split('-');
-    return `${d}/${m}/${y}`;
+    const [, m, d] = isoStr.split('-');
+    return `${d}/${m}`;
   };
 
-  const cardGradient =
-    todayCalc.status === 'WORK'
-      ? 'bg-linear-to-br from-slate-900 via-emerald-950 to-slate-900 border-emerald-500/40 text-white'
-      : todayCalc.status === 'VACATION'
-      ? 'bg-linear-to-br from-slate-900 via-cyan-950 to-slate-900 border-cyan-500/40 text-white'
-      : 'bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 border-indigo-500/40 text-white';
+  const isWork = todayCalc.status === 'WORK';
+  const isVacation = todayCalc.status === 'VACATION';
 
-  const statusDotColor =
-    todayCalc.status === 'WORK'
-      ? 'bg-emerald-400 shadow-emerald-500/50'
-      : todayCalc.status === 'VACATION'
-      ? 'bg-cyan-400 shadow-cyan-500/50'
-      : 'bg-slate-300 shadow-slate-400/50';
-
-  const badgeBg =
-    todayCalc.status === 'WORK'
-      ? 'bg-emerald-500 text-slate-950 font-black'
-      : todayCalc.status === 'VACATION'
-      ? 'bg-cyan-400 text-slate-950 font-black'
-      : 'bg-white text-slate-900 font-black';
+  const dayOfWeek = today.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const dayOfMonth = today.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' });
+  const nextTargetDate = isWork ? shiftInfo.nextOffDate : shiftInfo.nextWorkDate;
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
-      {/* CARD PRINCIPAL HERO STATUS */}
-      <div className={`relative overflow-hidden rounded-3xl p-5 border-2 shadow-2xl transition-all ${cardGradient}`}>
-        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
+    <div className="space-y-3.5 animate-in fade-in duration-150">
+      
+      {/* Saudação e Data */}
+      <div className="flex items-center justify-between px-0.5">
+        <div>
+          <span className="text-[11px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">
+            {dayOfWeek}
+          </span>
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-white capitalize">
+            {dayOfMonth}
+          </h2>
+        </div>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
+          {todayCalc.shift === 'DAY' ? (
+            <>
+              <Sun className="h-3.5 w-3.5 text-amber-500" /> Diurno
+            </>
+          ) : (
+            <>
+              <Moon className="h-3.5 w-3.5 text-indigo-400" /> Noturno
+            </>
+          )}
+        </span>
+      </div>
 
-        <div className="flex items-center justify-between text-xs font-bold text-slate-300 mb-5 pb-3 border-b border-white/10">
+      {/* CARD PRINCIPAL HERO: STATUS DE HOJE (Compacto e Clean) */}
+      <div
+        className={`rounded-xl p-3 border transition-all ${
+          isWork
+            ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-950 dark:text-emerald-100 dark:bg-emerald-950/20'
+            : isVacation
+            ? 'bg-sky-500/10 border-sky-500/25 text-sky-950 dark:text-sky-100 dark:bg-sky-950/20'
+            : 'bg-blue-500/10 border-blue-500/25 text-blue-950 dark:text-blue-100 dark:bg-blue-950/20'
+        }`}
+      >
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="h-4 w-4 text-slate-400" />
-            <span className="capitalize">
-              {today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}
-            </span>
-          </div>
-          <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white border border-white/15">
-            Equipe {user.team} • {todayCalc.shift === 'DAY' ? 'Dia ☀️' : 'Noite 🌙'}
-          </span>
-        </div>
-
-        <div className="mb-6">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
-            Hoje você está:
-          </span>
-
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className={`h-4 w-4 rounded-full shadow-lg animate-pulse ${statusDotColor}`} />
-              <h2 className="text-2xl font-black tracking-tight text-white">
-                {todayCalc.status === 'WORK' && 'Trabalhando'}
-                {todayCalc.status === 'OFF' && 'De Folga'}
-                {todayCalc.status === 'VACATION' && 'Em Férias'}
-              </h2>
-            </div>
-
-            <div className={`px-3.5 py-1.5 rounded-full text-xs shadow-md tracking-tight ${badgeBg}`}>
-              {todayCalc.status === 'WORK' && `${todayCalc.cycleDay}º Dia de Trabalho`}
-              {todayCalc.status === 'OFF' && `${todayCalc.cycleDay}º Dia de Folga`}
-              {todayCalc.status === 'VACATION' && 'Férias Ativas'}
+            <span
+              className={`h-2.5 w-2.5 rounded-full shrink-0 ${
+                isWork ? 'bg-emerald-500' : isVacation ? 'bg-sky-400' : 'bg-blue-500'
+              }`}
+            />
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-bold tracking-tight">
+                {isWork ? 'Trabalho' : isVacation ? 'Férias' : 'Folga'}
+              </h3>
+              <span className="text-[11px] opacity-75 font-medium">
+                • {isWork
+                  ? todayCalc.shift === 'DAY'
+                    ? '07h00 às 19h00'
+                    : '19h00 às 07h00'
+                  : isVacation
+                  ? 'Férias'
+                  : 'Descanso'}
+              </span>
             </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/10 text-xs">
-          <div className="rounded-2xl bg-white/5 p-3 border border-white/10">
-            <span className="text-slate-400 block font-semibold text-[11px]">Próxima Troca</span>
-            <span className="text-base font-black text-white mt-0.5 block">
-              em {shiftInfo.daysUntilChange} {shiftInfo.daysUntilChange === 1 ? 'dia' : 'dias'}
+          <div className="flex items-center gap-2">
+            <span
+              className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                isWork
+                  ? 'bg-emerald-600 text-white'
+                  : isVacation
+                  ? 'bg-sky-600 text-white'
+                  : 'bg-blue-600 text-white'
+              }`}
+            >
+              {isWork && `${todayCalc.cycleDay}º de 3`}
+              {!isWork && !isVacation && `${todayCalc.cycleDay}º de 3`}
+              {isVacation && 'Férias'}
             </span>
-          </div>
 
-          <div className="rounded-2xl bg-white/5 p-3 border border-white/10">
-            <span className="text-slate-400 block font-semibold text-[11px]">Próxima Folga</span>
-            <span className="text-base font-black text-white mt-0.5 block">
-              {formatDisplayDate(shiftInfo.nextOffDate)}
-            </span>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3].map((step) => {
+                const active = todayCalc.cycleDay >= step;
+                return (
+                  <span
+                    key={step}
+                    className={`h-1.5 rounded-full transition-all ${
+                      active
+                        ? isWork
+                          ? 'w-3 bg-emerald-500'
+                          : isVacation
+                          ? 'w-3 bg-sky-500'
+                          : 'w-3 bg-blue-500'
+                        : 'w-1.5 bg-slate-300 dark:bg-zinc-700'
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* FERIADO EM DIA DE TRABALHO ALERTA */}
-      {todayCalc.isHolidayWork && todayCalc.holiday && (
-        <Card className="border-2 border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-100 p-4">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <h4 className="font-bold text-sm text-amber-900 dark:text-amber-200">
-                Feriado no seu Plantão! (100% Adicional)
-              </h4>
-              <p className="text-xs mt-1 opacity-90">
-                Hoje é <strong>{todayCalc.holiday.name}</strong>. Você está escalado para trabalhar neste feriado.
-              </p>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {/* DASHBOARD DE RESUMOS MENSAIS */}
-      <div>
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2.5 flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-blue-600" /> Resumo de {today.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
-        </h3>
-        <div className="grid grid-cols-3 gap-2">
-          <Card className="text-center p-3 border border-slate-100 dark:border-slate-800">
-            <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">{totalWorkDays}</div>
-            <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">Dias Trabalhados</div>
-          </Card>
-          <Card className="text-center p-3 border border-slate-100 dark:border-slate-800">
-            <div className="text-xl font-black text-slate-700 dark:text-slate-300">{totalOffDays}</div>
-            <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">Dias de Folga</div>
-          </Card>
-          <Card className="text-center p-3 border border-slate-100 dark:border-slate-800">
-            <div className="text-xl font-black text-amber-600 dark:text-amber-400">{workedHolidaysCount}</div>
-            <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">Feriados 100%</div>
-          </Card>
-        </div>
-      </div>
-
-      {/* PRÓXIMOS EVENTOS DO CICLO */}
-      <Card className="space-y-3">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center justify-between">
-          <span className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-blue-600" /> Próximos Eventos
-          </span>
-          <ArrowUpRight className="h-4 w-4 text-slate-400" />
-        </h3>
-        <div className="space-y-2 text-xs">
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
-            <span className="font-semibold text-slate-600 dark:text-slate-400">Próxima Folga</span>
-            <span className="font-bold text-slate-900 dark:text-white text-sm">{formatDisplayDate(shiftInfo.nextOffDate)}</span>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
-            <span className="font-semibold text-slate-600 dark:text-slate-400">Próximo Retorno ao Trabalho</span>
-            <span className="font-bold text-slate-900 dark:text-white text-sm">{formatDisplayDate(shiftInfo.nextWorkDate)}</span>
-          </div>
-        </div>
-      </Card>
-
-      {/* CARD DE COMPARTILHAMENTO DO APP COM COLEGAS */}
-      <Card className="relative overflow-hidden border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 p-4 text-white shadow-lg">
-        <div className="flex items-center justify-between gap-3">
+      {/* CARD: PRÓXIMA MUDANÇA DE CICLO */}
+      <Card className="p-3.5">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-blue-600/90 text-white shadow-md border border-blue-400/30 shrink-0">
-              <Share2 className="h-5 w-5" />
+            <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">
+              <Clock className="h-4 w-4" />
             </div>
             <div>
-              <h4 className="font-extrabold text-sm text-white">Gostou do Turno 3x3?</h4>
-              <p className="text-xs text-blue-200/80 mt-0.5">
-                Compartilhe com os colegas de turma e equipe!
+              <span className="text-[11px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">
+                {isWork ? 'Próxima Folga' : 'Próximo Retorno'}
+              </span>
+              <p className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                {nextTargetDate
+                  ? `Dia ${formatDisplayDate(nextTargetDate)} (${shiftInfo.daysUntilChange} dia${
+                      shiftInfo.daysUntilChange > 1 ? 's' : ''
+                    })`
+                  : 'Calculando...'}
               </p>
             </div>
           </div>
-
-          <button
-            onClick={() => shareApp()}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95 cursor-pointer border border-blue-400/30"
-          >
-            <Share2 className="h-3.5 w-3.5" /> Compartilhar
-          </button>
+          <span className="text-xs font-extrabold text-blue-600 dark:text-blue-400">
+            Turma {user.team}
+          </span>
         </div>
       </Card>
 
-      {/* BANNER GERENCIÁVEL PELO PAINEL ADMIN (OCULTO SE NÃO HOUVER ANÚNCIO ATIVO) */}
-      <CustomManagedBanner
-        ad={ads.find((a) => a.active && (a.location === 'HOME' || !a.location))}
-      />
+      {/* RESUMO DO MÊS (3 Cards compactos e limpos) */}
+      <div className="grid grid-cols-3 gap-2">
+        <Card className="p-3 text-center">
+          <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-500 dark:text-zinc-400 mb-1">
+            <Briefcase className="h-3 w-3 text-emerald-500" /> Trabalho
+          </div>
+          <span className="text-lg font-black text-slate-900 dark:text-white">
+            {totalWorkDays}
+          </span>
+          <span className="block text-[10px] text-slate-400 dark:text-zinc-500">dias</span>
+        </Card>
 
-      {/* BANNER GOOGLE ADMOB (OCULTO NA VERSÃO PWA, NATIVO APENAS NO APK ANDROID) */}
-      <AdCard adUnitId="ca-app-pub-5140224476422289/9928490703" />
+        <Card className="p-3 text-center">
+          <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-500 dark:text-zinc-400 mb-1">
+            <Coffee className="h-3 w-3 text-blue-500" /> Folgas
+          </div>
+          <span className="text-lg font-black text-slate-900 dark:text-white">
+            {totalOffDays}
+          </span>
+          <span className="block text-[10px] text-slate-400 dark:text-zinc-500">dias</span>
+        </Card>
+
+        <Card className="p-3 text-center">
+          <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-500 dark:text-zinc-400 mb-1">
+            <Sparkles className="h-3 w-3 text-amber-500" /> Feriados
+          </div>
+          <span className="text-lg font-black text-slate-900 dark:text-white">
+            {workedHolidaysCount}
+          </span>
+          <span className="block text-[10px] text-slate-400 dark:text-zinc-500">100%</span>
+        </Card>
+      </div>
+
+      {/* BLOCO RESPONSIVO DE ANÚNCIO (GOOGLE ADSENSE PWA) */}
+      <AdCard adSlot="9928490703" />
 
     </div>
   );
 };
-

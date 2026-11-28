@@ -1,34 +1,32 @@
 import React, { useState } from 'react';
-import { Mail, Lock, User, Eye, EyeOff, LogIn, UserPlus, KeyRound, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, LogIn, UserPlus, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 
-type AuthMode = 'login' | 'register' | 'forgot';
+type AuthMode = 'login' | 'register';
 
 interface AuthViewProps {
   onAdminLogin?: () => void;
 }
 
 export const AuthView: React.FC<AuthViewProps> = ({ onAdminLogin }) => {
-  const { isAuthenticated, login, register, resetPassword, isLoading, authError, clearError } = useAuthStore();
+  const { isAuthenticated, login, register, isLoading, authError, clearError } = useAuthStore();
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [resetSent, setResetSent] = useState(false);
 
   if (isAuthenticated) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
-    setResetSent(false);
 
-    // Verificar se são credenciais de administrador
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = password.trim();
 
+    // Detecção rápida de admin
     const isAdminEmail = cleanEmail.includes('admin') || cleanEmail.includes('silva');
     const isAdminPass = cleanPass === 'admin3x3' || cleanPass === 'silva123' || cleanPass === 'admin';
 
@@ -40,58 +38,50 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAdminLogin }) => {
 
     if (mode === 'login') {
       await login(email, password);
-    } else if (mode === 'register') {
+    } else {
       if (!name.trim()) return;
-      await register(name, email, password);
-    } else if (mode === 'forgot') {
-      const ok = await resetPassword(email);
-      if (ok) setResetSent(true);
+      await register(name.trim(), email, password);
     }
   };
 
-
-  const handleGuestAccess = async () => {
+  const handleQuickDemo = async () => {
     await login('operador@turno3x3.com');
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
-      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-between p-6 shadow-xl border-x border-slate-200/50 dark:border-slate-800/60 bg-white dark:bg-slate-950">
+    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 flex flex-col justify-center px-4 py-8">
+      <div className="mx-auto w-full max-w-sm">
         
-        {/* CABEÇALHO DA TELA DE LOGIN NATIVA */}
-        <div className="pt-4 pb-2 text-center">
+        {/* Cabeçalho Clean */}
+        <div className="text-center mb-6">
           <img
             src="/logo.png"
-            alt="Turno 3x3 Logo Oficial"
-            className="mx-auto mb-3 h-20 w-auto object-contain"
+            alt="Turno 3x3"
+            className="mx-auto h-16 w-16 rounded-2xl object-contain shadow-sm mb-3"
           />
-
-
-
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-            TURNO 3x3
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            Turno 3x3
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-            Gestão inteligente de escala e revezamento
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            Gestão simplificada e objetiva da sua escala
           </p>
         </div>
 
-        {/* CONTEÚDO PRINCIPAL DO LOGIN */}
-        <div className="my-auto space-y-4">
+        {/* Card do Formulário */}
+        <div className="bg-white dark:bg-zinc-900/90 rounded-2xl border border-slate-200/70 dark:border-zinc-800 p-5 shadow-xs">
           
-          {/* TABS DE NAVEGAÇÃO: ENTRAR / CRIAR CONTA */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
+          {/* Seletor de Modo (Entrar / Criar Conta) */}
+          <div className="flex p-1 rounded-xl bg-slate-100 dark:bg-zinc-800/80 mb-5">
             <button
               type="button"
               onClick={() => {
                 setMode('login');
                 clearError();
-                setResetSent(false);
               }}
-              className={`py-2.5 text-xs font-extrabold rounded-xl transition-all ${
+              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                 mode === 'login'
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs'
+                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800'
               }`}
             >
               Entrar
@@ -101,150 +91,128 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAdminLogin }) => {
               onClick={() => {
                 setMode('register');
                 clearError();
-                setResetSent(false);
               }}
-              className={`py-2.5 text-xs font-extrabold rounded-xl transition-all ${
+              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                 mode === 'register'
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs'
+                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800'
               }`}
             >
               Criar Conta
             </button>
           </div>
 
-          {/* MENSAGEM DE ERRO OU SUCESSO */}
           {authError && (
-            <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{authError}</span>
+            <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-xs font-medium">
+              {authError}
             </div>
           )}
 
-          {resetSent && (
-            <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>Link de recuperação enviado para seu e-mail!</span>
-            </div>
-          )}
-
-          {/* FORMULÁRIO DE LOGIN / CADASTRO */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Nome Completo
+                <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                  Seu Nome
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="ex: Carlos Eduardo"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
+                    placeholder="João Silva"
+                    className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/60 pl-9 pr-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-blue-500"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-wider mb-1">
                 E-mail
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="seu.email@empresa.com"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
+                  placeholder="operador@empresa.com"
+                  className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/60 pl-9 pr-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-blue-500"
                 />
               </div>
             </div>
 
-            {mode !== 'forgot' && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                    Senha
-                  </label>
-                  {mode === 'login' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode('forgot');
-                        clearError();
-                      }}
-                      className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline"
-                    >
-                      Esqueceu a senha?
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 py-2.5 pl-10 pr-10 text-sm font-medium text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                Senha
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/60 pl-9 pr-9 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-blue-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
-            )}
+            </div>
 
-            {/* BOTÃO PRINCIPAL DE LOGIN */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 py-3.5 font-extrabold text-white shadow-lg shadow-blue-500/25 hover:from-blue-700 hover:to-indigo-700 transition-all active:scale-[0.98] disabled:opacity-50 mt-2"
+              className="w-full mt-2 py-3 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isLoading ? (
-                <span className="text-xs">Aguarde...</span>
+                <span>Conectando...</span>
               ) : mode === 'login' ? (
                 <>
-                  <LogIn className="h-4 w-4" /> Entrar no aplicativo
-                </>
-              ) : mode === 'register' ? (
-                <>
-                  <UserPlus className="h-4 w-4" /> Criar Minha Conta
+                  <LogIn className="h-4 w-4" /> Entrar na Escala
                 </>
               ) : (
                 <>
-                  <KeyRound className="h-4 w-4" /> Enviar Link de Recuperação
+                  <UserPlus className="h-4 w-4" /> Criar Conta
                 </>
               )}
             </button>
           </form>
-        </div>
 
-        {/* RODAPÉ: ACESSO COMO CONVIDADO */}
+          {/* Divisor */}
+          <div className="relative my-4 text-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-100 dark:border-zinc-800" />
+            </div>
+            <span className="relative bg-white dark:bg-zinc-900 px-3 text-[10px] uppercase font-bold text-slate-400">
+              Ou
+            </span>
+          </div>
 
-
-        {/* RODAPÉ: ACESSO COMO CONVIDADO */}
-        <div className="pb-4 pt-2 text-center border-t border-slate-100 dark:border-slate-900">
+          {/* Acesso rápido */}
           <button
             type="button"
-            onClick={handleGuestAccess}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            onClick={handleQuickDemo}
+            className="w-full py-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800/60 text-slate-600 dark:text-zinc-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
-            <span>Usar sem conta (Modo Offline)</span>
+            <span>Acessar Modo Demonstração</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
+
+        {/* Rodapé Clean */}
+        <p className="text-center text-[11px] text-slate-400 dark:text-zinc-500 mt-5">
+          Turno 3x3 • Revezamento Contínuo
+        </p>
       </div>
     </div>
   );

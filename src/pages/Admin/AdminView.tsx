@@ -25,7 +25,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
   const [adTitle, setAdTitle] = useState('');
   const [adImageUrl, setAdImageUrl] = useState('');
   const [adLink, setAdLink] = useState('');
-  const [adLocation, setAdLocation] = useState<'HOME' | 'PROFILE'>('HOME');
+  const [adLocation, setAdLocation] = useState<'HOME' | 'PROFILE' | 'CALENDAR' | 'ALL'>('HOME');
   const [editingAdId, setEditingAdId] = useState<string | null>(null);
 
   const { loadAds } = useAppStore();
@@ -94,7 +94,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
     setAdTitle(ad.title);
     setAdImageUrl(ad.imageUrl);
     setAdLink(ad.link);
-    setAdLocation((ad.location as 'HOME' | 'PROFILE') || 'HOME');
+    setAdLocation((ad.location as 'HOME' | 'PROFILE' | 'CALENDAR' | 'ALL') || 'HOME');
   };
 
 
@@ -395,11 +395,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
             </label>
             <select
               value={adLocation}
-              onChange={(e) => setAdLocation(e.target.value as 'HOME' | 'PROFILE')}
+              onChange={(e) => setAdLocation(e.target.value as 'HOME' | 'PROFILE' | 'CALENDAR' | 'ALL')}
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-hidden focus:border-blue-500"
             >
               <option value="HOME">Página Inicial (HOME)</option>
+              <option value="CALENDAR">Calendário (CALENDAR)</option>
               <option value="PROFILE">Página do Perfil (PROFILE)</option>
+              <option value="ALL">Todas as Páginas (ALL)</option>
             </select>
           </div>
 
@@ -436,7 +438,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
                     <h5 className="font-extrabold text-xs text-white line-clamp-1">{ad.title}</h5>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 font-bold border border-blue-500/30">
-                        {ad.location === 'PROFILE' ? 'Perfil' : 'Home'}
+                        {ad.location === 'PROFILE' ? 'Perfil' : ad.location === 'CALENDAR' ? 'Calendário' : ad.location === 'ALL' ? 'Todas' : 'Home'}
                       </span>
                       <span className={`text-[10px] font-bold ${ad.active ? 'text-emerald-400' : 'text-slate-500'}`}>
                         {ad.active ? 'Ativo' : 'Pausado'}

@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Palmtree, AlertCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Palmtree, Sparkles, Sun, Moon, RotateCcw } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useAppStore } from '../../stores/appStore';
 import { calculateScheduleDay, formatDateISO } from '../../services/schedule';
 import type { CalculatedDay } from '../../types';
 import { Card } from '../../components/ui/Card';
-import { Badge } from '../../components/ui/Badge';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { AdCard } from '../../components/ui/AdCard';
 
@@ -28,6 +27,10 @@ export const CalendarView: React.FC = () => {
 
   const handleNextMonth = () => {
     setCurrentDate(new Date(year, month + 1, 1));
+  };
+
+  const handleResetToToday = () => {
+    setCurrentDate(new Date());
   };
 
   const firstDayOfMonth = new Date(year, month, 1).getDay();
@@ -54,165 +57,225 @@ export const CalendarView: React.FC = () => {
   ];
 
   const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-
   const todayStr = formatDateISO(new Date());
 
+  const formatFullDate = (isoStr: string) => {
+    const [y, m, d] = isoStr.split('-');
+    const dt = new Date(Number(y), Number(m) - 1, Number(d));
+    return dt.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  };
+
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
-      <Card className="flex items-center justify-between p-3.5">
-        <button
-          onClick={handlePrevMonth}
-          className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <div className="text-center">
-          <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {monthNames[month]} {year}
-          </h2>
-          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            Escala Equipe {user.team}
-          </p>
+    <div className="space-y-3.5 animate-in fade-in duration-150">
+      
+      {/* SELETOR DE MÊS CLEAN */}
+      <Card className="p-3">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={handlePrevMonth}
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+            title="Mês anterior"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div className="text-center">
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white capitalize">
+              {monthNames[month]} {year}
+            </h2>
+            <div className="flex items-center justify-center gap-1.5 mt-0.5">
+              <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
+                Turma {user.team}
+              </span>
+              <span className="text-[10px] text-slate-400 dark:text-zinc-500">•</span>
+              <button
+                onClick={handleResetToToday}
+                className="text-[10px] font-medium text-slate-500 hover:text-blue-600 dark:text-zinc-400 dark:hover:text-blue-400 flex items-center gap-0.5"
+              >
+                <RotateCcw className="h-2.5 w-2.5" /> Mês Atual
+              </button>
+            </div>
+          </div>
+
+          <button
+            onClick={handleNextMonth}
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+            title="Próximo mês"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
-        <button
-          onClick={handleNextMonth}
-          className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
       </Card>
 
-      <div className="flex items-center justify-around px-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500 inline-block" /> Trabalho</span>
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600 inline-block" /> Folga</span>
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-amber-500 inline-block" /> Feriado</span>
-        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-cyan-500 inline-block" /> Férias</span>
+      {/* LEGENDA SUTIL E MODERNA */}
+      <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 inline-block" />
+          Trabalho
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-zinc-700 inline-block" />
+          Folga
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-500 inline-block" />
+          Feriado
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-sky-500 inline-block" />
+          Férias
+        </span>
       </div>
 
+      {/* GRADE DO CALENDÁRIO */}
       <Card className="p-3">
+        {/* Cabeçalho dos dias da semana */}
         <div className="grid grid-cols-7 text-center mb-2">
           {weekDays.map((wd) => (
-            <div key={wd} className="text-xs font-bold text-slate-400 dark:text-slate-500 py-1">
+            <div key={wd} className="text-[11px] font-bold text-slate-400 dark:text-zinc-500 py-1">
               {wd}
             </div>
           ))}
         </div>
 
+        {/* Células dos dias */}
         <div className="grid grid-cols-7 gap-1.5">
-          {calendarCells.map((cell, idx) => {
-            if (!cell) {
-              return <div key={`empty-${idx}`} className="h-13 rounded-xl" />;
+          {calendarCells.map((day, idx) => {
+            if (!day) {
+              return <div key={`empty-${idx}`} className="h-12 rounded-xl" />;
             }
 
-            const isToday = cell.date === todayStr;
-            const dayNum = parseInt(cell.date.split('-')[2], 10);
+            const isToday = day.date === todayStr;
+            const isWork = day.status === 'WORK';
+            const isVacation = day.status === 'VACATION';
+            const dayNumber = parseInt(day.date.split('-')[2], 10);
 
-            let bgClass = 'bg-slate-50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 border-transparent';
-            let badgeDot = null;
-
-            if (cell.status === 'WORK') {
-              bgClass = 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-300 border-emerald-500/20';
-              badgeDot = <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />;
-            } else if (cell.status === 'VACATION') {
-              bgClass = 'bg-cyan-500/15 text-cyan-900 dark:text-cyan-300 border-cyan-500/30';
-              badgeDot = <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />;
-            } else {
-              badgeDot = <span className="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />;
+            let cellClass = 'bg-slate-50/70 text-slate-600 dark:bg-zinc-900/40 dark:text-zinc-400 border border-slate-100 dark:border-zinc-800/60';
+            if (isWork) {
+              cellClass = 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40 font-bold';
+            } else if (isVacation) {
+              cellClass = 'bg-sky-50 text-sky-900 dark:bg-sky-950/30 dark:text-sky-300 border border-sky-200/50 dark:border-sky-800/40 font-bold';
             }
 
             return (
               <button
-                key={cell.date}
-                onClick={() => setSelectedDay(cell)}
-                className={`relative flex flex-col items-center justify-between h-13 p-1.5 rounded-xl border text-xs font-bold transition-all active:scale-95 hover:shadow-xs ${bgClass} ${
-                  isToday ? 'ring-2 ring-blue-600 font-extrabold shadow-sm' : ''
+                key={day.date}
+                onClick={() => setSelectedDay(day)}
+                className={`relative h-12 rounded-xl p-1 flex flex-col justify-between items-center transition-all hover:scale-[1.03] active:scale-95 cursor-pointer ${cellClass} ${
+                  isToday ? 'ring-2 ring-blue-600 dark:ring-blue-400 shadow-xs' : ''
                 }`}
               >
-                <div className="flex items-center justify-between w-full">
-                  <span className={isToday ? 'text-blue-600 dark:text-blue-400' : ''}>{dayNum}</span>
-                  {cell.holiday && (
-                    <span className="h-2 w-2 rounded-full bg-amber-500" title={cell.holiday.name} />
-                  )}
-                </div>
+                {/* Indicador de Feriado */}
+                {day.holiday && (
+                  <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-amber-500" />
+                )}
 
-                <div className="flex items-center gap-1 mb-0.5">
-                  {badgeDot}
-                  <span className="text-[10px] opacity-75">
-                    {cell.status === 'WORK' ? `T${cell.cycleDay}` : cell.status === 'OFF' ? `F${cell.cycleDay}` : 'Férias'}
-                  </span>
-                </div>
+                <span className="text-xs">{dayNumber}</span>
+
+                {/* Subtag do dia */}
+                <span className="text-[9px] font-extrabold uppercase leading-none opacity-80">
+                  {isWork ? (
+                    day.isHolidayWork ? (
+                      <span className="text-amber-600 dark:text-amber-400 font-black">100%</span>
+                    ) : (
+                      `T${day.cycleDay}`
+                    )
+                  ) : isVacation ? (
+                    'Fér'
+                  ) : (
+                    `F${day.cycleDay}`
+                  )}
+                </span>
               </button>
             );
           })}
         </div>
       </Card>
 
+      {/* BLOCO DE ANÚNCIO (GOOGLE ADSENSE PWA) */}
+      <AdCard adSlot="9928490703" />
+
+      {/* BOTTOM SHEET DE DETALHES DO DIA SELECIONADO */}
       <BottomSheet
         isOpen={Boolean(selectedDay)}
         onClose={() => setSelectedDay(null)}
-        title={selectedDay ? `Detalhes de ${selectedDay.date.split('-').reverse().join('/')}` : ''}
+        title={selectedDay ? formatFullDate(selectedDay.date) : ''}
       >
         {selectedDay && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Situação</span>
-              <Badge
-                variant={
+          <div className="space-y-3.5 py-1">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Status</span>
+              <span
+                className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                   selectedDay.status === 'WORK'
-                    ? 'work'
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                     : selectedDay.status === 'VACATION'
-                    ? 'vacation'
-                    : 'off'
-                }
+                    ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+                    : 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300'
+                }`}
               >
-                {selectedDay.status === 'WORK' && `🟢 ${selectedDay.cycleDay}º Dia de Trabalho`}
-                {selectedDay.status === 'OFF' && `⚪ ${selectedDay.cycleDay}º Dia de Folga`}
-                {selectedDay.status === 'VACATION' && '🏖️ Período de Férias'}
-              </Badge>
+                {selectedDay.status === 'WORK'
+                  ? 'Dia de Trabalho'
+                  : selectedDay.status === 'VACATION'
+                  ? 'Férias Ativas'
+                  : 'Dia de Folga'}
+              </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                <span className="text-slate-500 dark:text-slate-400 block font-medium">Equipe</span>
-                <span className="font-bold text-slate-900 dark:text-white text-sm">Equipe {selectedDay.team}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                <span className="text-slate-500 dark:text-slate-400 block font-medium">Turno</span>
-                <span className="font-bold text-slate-900 dark:text-white text-sm">
-                  {selectedDay.shift === 'DAY' ? 'Dia (07h às 19h)' : 'Noite (19h às 07h)'}
-                </span>
-              </div>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Posição no Ciclo 3x3</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                {selectedDay.status === 'WORK'
+                  ? `${selectedDay.cycleDay}º dia de trabalho (de 3)`
+                  : selectedDay.status === 'OFF'
+                  ? `${selectedDay.cycleDay}º dia de folga (de 3)`
+                  : 'Período de férias'}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Turno</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1">
+                {selectedDay.shift === 'DAY' ? (
+                  <>
+                    <Sun className="h-3.5 w-3.5 text-amber-500" /> Diurno (07h às 19h)
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-3.5 w-3.5 text-indigo-400" /> Noturno (19h às 07h)
+                  </>
+                )}
+              </span>
             </div>
 
             {selectedDay.holiday && (
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs">
-                <div className="flex items-center gap-2 font-bold mb-1">
-                  <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                  <span>Feriado: {selectedDay.holiday.name}</span>
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-amber-900 dark:text-amber-200 text-xs">
+                <div className="font-bold flex items-center gap-1.5 mb-0.5">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                  {selectedDay.holiday.name || 'Feriado Oficial'}
                 </div>
                 {selectedDay.isHolidayWork ? (
-                  <p className="font-bold text-amber-700 dark:text-amber-300">
-                    ⚡ Este feriado cai no seu dia de trabalho! Pagamento com 100% de adicional.
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                    ⚡ Plantão em feriado: direito a 100% de adicional ou folga compensatória.
                   </p>
                 ) : (
-                  <p className="opacity-80">Você estará de folga neste feriado.</p>
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                    Você estará de folga neste feriado.
+                  </p>
                 )}
               </div>
             )}
 
             {selectedDay.isVacation && (
-              <div className="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-900 dark:text-cyan-200 text-xs flex items-center gap-2">
-                <Palmtree className="h-4 w-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                <span>Dia de folga remunerada/férias ativas programadas.</span>
+              <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/40 text-sky-900 dark:text-sky-200 text-xs flex items-center gap-2">
+                <Palmtree className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                <span>Dia de folga remunerada / férias ativas programadas.</span>
               </div>
             )}
           </div>
         )}
       </BottomSheet>
 
-      {/* BLOCO DE ANÚNCIO ADMOB NO CALENDÁRIO */}
-      <AdCard adUnitId="ca-app-pub-5140224476422289/9928490703" />
     </div>
   );
 };
-

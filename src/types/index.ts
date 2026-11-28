@@ -38,7 +38,7 @@ export interface Ad {
   link: string;
   active: boolean;
   displayOrder: number;
-  location?: 'HOME' | 'PROFILE' | 'ALL';
+  location?: 'HOME' | 'PROFILE' | 'CALENDAR' | 'ALL';
 }
 
 

@@ -5,29 +5,19 @@ import { AuthView } from './pages/Auth/AuthView';
 import { OnboardingModal } from './components/OnboardingModal';
 import { useAuthStore } from './stores/authStore';
 import { useAppStore } from './stores/appStore';
-import { AdMobService } from './services/admob';
 import { LandingPageView } from './pages/LandingPage/LandingPageView';
 import { AdminView } from './pages/Admin/AdminView';
 import { trackAppAccess } from './services/telemetry';
 
 import { HomeView } from './pages/Home/HomeView';
 import { CalendarView } from './pages/Calendar/CalendarView';
-import { ProfileView } from './pages/Profile/ProfileView';
 import { SettingsView } from './pages/Settings/SettingsView';
 
 export const App: React.FC = () => {
   const { isAuthenticated, isOnboarded, user } = useAuthStore();
   const { theme } = useAppStore();
   const [activeTab, setActiveTab] = useState<TabType>('home');
-  const [showLandingPage, setShowLandingPage] = useState(() => {
-    // Se aberto como PWA instalado (standalone) ou via ?mode=app ou #app, abre direto no App sem exibir a Landing Page!
-    const isPWA =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (navigator as any).standalone === true ||
-      window.location.search.includes('mode=app') ||
-      window.location.hash === '#app';
-    return !isPWA;
-  });
+  const [showLandingPage, setShowLandingPage] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
 
 
@@ -59,14 +49,6 @@ export const App: React.FC = () => {
       }
     }
   }, [theme]);
-
-  useEffect(() => {
-    if (isAuthenticated && isOnboarded) {
-      AdMobService.showBottomBanner();
-    } else {
-      AdMobService.hideBanner();
-    }
-  }, [isAuthenticated, isOnboarded]);
 
   // Exibir Painel Administrativo se ativado
   if (showAdmin) {
@@ -101,8 +83,6 @@ export const App: React.FC = () => {
         return <HomeView />;
       case 'calendar':
         return <CalendarView />;
-      case 'profile':
-        return <ProfileView />;
       case 'settings':
         return <SettingsView />;
       default:

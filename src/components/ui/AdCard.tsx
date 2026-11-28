@@ -1,53 +1,68 @@
-import React, { useEffect } from 'react';
-import { Sparkles, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
 import { Card } from './Card';
-import { AdMobService, ADMOB_TEST_IDS } from '../../services/admob';
-import { Capacitor } from '@capacitor/core';
 
-interface AdCardProps {
-  adUnitId?: string;
+declare global {
+  interface Window {
+    adsbygoogle?: Record<string, unknown>[];
+  }
 }
 
+interface AdCardProps {
+  /** ID do bloco de anúncio criado no painel do Google AdSense */
+  adSlot?: string;
+  /** Formato do anúncio (auto, horizontal, rectangle, fluid) */
+  format?: 'auto' | 'horizontal' | 'rectangle' | 'fluid';
+}
+
+const ADSENSE_CLIENT_ID = 'ca-pub-5140224476422289';
+
 /**
- * Componente de Anúncio Oficial Google AdMob:
- * - No APK Nativo (Android): Chama o SDK nativo do Google AdMob em tempo real.
- * - No PWA / Web Browser: Retorna NULL e oculta completamente o espaço de anúncio.
+ * Componente de Anúncio Google AdSense para PWA (Web).
+ * Renderiza o bloco oficial <ins class="adsbygoogle"> com proteção contra
+ * inicialização duplicada em SPAs React.
  */
-export const AdCard: React.FC<AdCardProps> = ({ adUnitId = ADMOB_TEST_IDS.BANNER }) => {
-  const isNative = Capacitor.isNativePlatform();
+export const AdCard: React.FC<AdCardProps> = ({
+  adSlot = '9928490703',
+  format = 'auto',
+}) => {
+  const adRef = useRef<HTMLModElement | null>(null);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    if (isNative) {
-      AdMobService.initialize();
-      AdMobService.showBottomBanner(adUnitId);
-    }
-  }, [isNative, adUnitId]);
+    if (initializedRef.current) return;
+    if (!adRef.current) return;
 
-  // Se estiver rodando na versão Web PWA / Navegador, oculta o bloco completamente!
-  if (!isNative) {
-    return null;
-  }
+    // Evita re-push caso o elemento já tenha sido preenchido pelo AdSense
+    if (adRef.current.getAttribute('data-adsbygoogle-status')) {
+      return;
+    }
+
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      initializedRef.current = true;
+    } catch {
+      // Silencioso caso bloqueador de anúncios esteja ativo ou script ainda carregando
+    }
+  }, [adSlot]);
 
   return (
-    <Card className="relative overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 p-4 shadow-sm">
-      {/* Cabeçalho Oficial de Identificação do Anúncio AdMob */}
-      <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/70 dark:border-slate-800/70">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase text-blue-600 dark:text-blue-400">
-          <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Google AdMob Nativo
-        </span>
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-          <ShieldCheck className="h-3 w-3 text-emerald-500" /> Rede Oficial
+    <Card className="overflow-hidden border border-slate-200/70 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/60 p-2.5 my-3">
+      <div className="flex items-center justify-center mb-1.5">
+        <span className="text-[9px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500">
+          Publicidade
         </span>
       </div>
 
-      {/* Bloco AdMob */}
-      <div className="flex items-center justify-between py-1 text-xs text-slate-600 dark:text-slate-300">
-        <div>
-          <h4 className="font-extrabold text-xs text-slate-900 dark:text-white">Espaço de Anúncio Google AdMob</h4>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            Anúncio oficial renderizado em tempo real pelo SDK Android AdMob.
-          </p>
-        </div>
+      <div className="min-h-[60px] w-full flex items-center justify-center overflow-hidden rounded-lg">
+        <ins
+          ref={adRef}
+          className="adsbygoogle block w-full"
+          style={{ display: 'block', minHeight: '60px' }}
+          data-ad-client={ADSENSE_CLIENT_ID}
+          data-ad-slot={adSlot}
+          data-ad-format={format}
+          data-full-width-responsive="true"
+        />
       </div>
     </Card>
   );
